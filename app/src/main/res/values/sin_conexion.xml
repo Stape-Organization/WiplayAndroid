@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pantalla que sustituye a la pagina de error de Android ("Pagina web no disponible")
+     cuando la pagina principal no carga. Traducciones en values-ca y values-en. -->
+<resources>
+    <string name="sin_red_titulo">Sin conexión a Internet</string>
+    <string name="sin_red_texto">Parece que tu móvil no tiene conexión. Revisa el Wi-Fi o los datos móviles y vuelve a intentarlo.</string>
+    <string name="red_bloqueada_titulo">La app no puede usar Internet</string>
+    <string name="red_bloqueada_texto">Este móvil tiene bloqueado el acceso a Internet para %1$s. Actívalo en Ajustes &gt; Aplicaciones &gt; %1$s &gt; Datos móviles.</string>
+    <string name="error_carga_titulo">No hemos podido cargar la página</string>
+    <string name="error_carga_texto">La conexión ha fallado o va muy lenta. Comprueba tu conexión y vuelve a intentarlo.</string>
+    <string name="reintentar">Reintentar</string>
+    <string name="abrir_ajustes">Abrir ajustes</string>
+</resources>

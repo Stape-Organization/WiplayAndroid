@@ -27,6 +27,71 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <!-- Sustituye a la pagina de error de Android cuando la pagina principal no carga
+         (sin Internet, Internet bloqueado para la app o conexion caida). -->
+    <LinearLayout
+        android:id="@+id/sinConexion"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@color/white"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <ImageView
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_sin_conexion" />
+
+        <TextView
+            android:id="@+id/sinConexionTitulo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:text="@string/sin_red_titulo"
+            android:textColor="#FF212121"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/sinConexionTexto"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
+            android:text="@string/sin_red_texto"
+            android:textColor="#FF616161"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/botonReintentar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:minWidth="200dp"
+            android:text="@string/reintentar"
+            android:textColor="@color/white" />
+
+        <Button
+            android:id="@+id/botonAjustes"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/abrir_ajustes"
+            android:visibility="gone" />
+    </LinearLayout>
+
     <View
         android:id="@+id/progressView"
         android:layout_width="match_parent"

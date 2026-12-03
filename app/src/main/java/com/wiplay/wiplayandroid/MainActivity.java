@@ -20,6 +20,9 @@ import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.location.Location;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -74,6 +77,15 @@ public class MainActivity extends AppCompatActivity {
     private ProgressBar progressBar;
     private View progressView;
     private Button backButton;
+
+    // Pantalla propia de "sin conexion" en lugar de la de error de Android
+    private View sinConexion;
+    private TextView sinConexionTitulo;
+    private TextView sinConexionTexto;
+    private Button botonAjustes;
+    private String urlFallida;
+    private boolean errorEnCarga = false;
+    private ConnectivityManager.NetworkCallback avisoRed;
 
     private ValueCallback<Uri[]> mUploadMessage;
     private WebChromeClient.FileChooserParams mFileChooserParams;
@@ -151,6 +163,14 @@ public class MainActivity extends AppCompatActivity {
 
     private void atras() {
         if (mWebView == null) {
+            return;
+        }
+        if (sinConexion != null && sinConexion.getVisibility() == View.VISIBLE) {
+            // Atras desde la pantalla sin conexion: a la pagina anterior si la hay
+            ocultarSinConexion();
+            if (mWebView.canGoBack()) {
+                mWebView.goBack();
+            }
             return;
         }
         String actual = mWebView.getUrl();
@@ -241,6 +261,7 @@ public class MainActivity extends AppCompatActivity {
         progressBar = findViewById(R.id.progressBar);
         progressView = findViewById(R.id.progressView);
         backButton = findViewById(R.id.backButton);
+        prepararSinConexion();
         System.out.println("CCMNEW - progressBar" + progressBar + " - " + backButton + " - " + mWebView);
 
         String principalColor = getResources().getString(R.string.principal_color);
@@ -443,6 +464,10 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         activa = this;
+        // Al volver de Ajustes (o de activar los datos) con la pantalla sin conexion a la vista
+        if (sinConexion != null && sinConexion.getVisibility() == View.VISIBLE) {
+            reintentarCarga();
+        }
     }
 
     @Override
@@ -451,6 +476,18 @@ public class MainActivity extends AppCompatActivity {
             activa = null;
         }
         super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (avisoRed != null) {
+            try {
+                ((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(avisoRed);
+            } catch (RuntimeException ignorada) {
+                // ya estaba dado de baja
+            }
+        }
+        super.onDestroy();
     }
 
     @Override
@@ -708,6 +745,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onPageStarted(WebView view, String url, Bitmap favicon) {
                 super.onPageStarted(view, url, favicon);
+                errorEnCarga = false;
                 // Al cambiar de pagina el QR deja de verse aunque la web no llamara a stop()
                 protegerPantalla(false);
 
@@ -726,6 +764,9 @@ public class MainActivity extends AppCompatActivity {
                 super.onPageFinished(view, url);
                 ocultarSplash();
                 paginaCargada = true;
+                if (!errorEnCarga) {
+                    ocultarSinConexion();
+                }
                 if (esDominioPropio(url)) {
                     view.evaluateJavascript(JS_ENGANCHE_QR, null);
                 }
@@ -747,8 +788,14 @@ public class MainActivity extends AppCompatActivity {
                 super.onReceivedError(view, request, error);
                 // Solo ocultar el splash si el error es del frame principal (no de recursos embebidos)
                 if (request.isForMainFrame()) {
-                    Log.e("WebView", "Error cargando página principal: " + error.getDescription());
+                    Log.e("WebView", "Error cargando página principal: " + error.getErrorCode() + " " + error.getDescription());
                     ocultarSplash();
+                    // Los enlaces con esquemas raros (-10) no son un problema de conexion
+                    if (error.getErrorCode() != WebViewClient.ERROR_UNSUPPORTED_SCHEME) {
+                        errorEnCarga = true;
+                        urlFallida = request.getUrl().toString();
+                        mostrarSinConexion();
+                    }
                 }
             }
 
@@ -791,6 +838,86 @@ public class MainActivity extends AppCompatActivity {
     // se muestra la barra de progreso; si no, el logo estatico con la barra como siempre.
     private boolean splashAnimado() {
         return getResources().getBoolean(R.bool.splash_animado);
+    }
+
+    private void prepararSinConexion() {
+        sinConexion = findViewById(R.id.sinConexion);
+        sinConexionTitulo = findViewById(R.id.sinConexionTitulo);
+        sinConexionTexto = findViewById(R.id.sinConexionTexto);
+        botonAjustes = findViewById(R.id.botonAjustes);
+        Button reintentar = findViewById(R.id.botonReintentar);
+        reintentar.setBackgroundTintList(ColorStateList.valueOf(
+                Color.parseColor(getString(R.string.principal_color))));
+        reintentar.setOnClickListener(v -> reintentarCarga());
+        botonAjustes.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", getPackageName(), null)));
+            } catch (ActivityNotFoundException e) {
+                startActivity(new Intent(Settings.ACTION_SETTINGS));
+            }
+        });
+
+        // Si vuelve la conexion con la pantalla a la vista, se reintenta sola
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            ConnectivityManager cm = getSystemService(ConnectivityManager.class);
+            if (cm != null) {
+                avisoRed = new ConnectivityManager.NetworkCallback() {
+                    @Override
+                    public void onAvailable(@NonNull Network network) {
+                        handler.post(() -> {
+                            if (sinConexion.getVisibility() == View.VISIBLE) {
+                                reintentarCarga();
+                            }
+                        });
+                    }
+                };
+                try {
+                    cm.registerDefaultNetworkCallback(avisoRed);
+                } catch (RuntimeException e) {
+                    Log.w("Red", "No se puede vigilar la conexion", e);
+                    avisoRed = null;
+                }
+            }
+        }
+    }
+
+    // Que ve el usuario segun el estado de la red: sin red, red bloqueada para la app (datos
+    // moviles desactivados para ella) o red que hay pero no responde.
+    @SuppressWarnings("deprecation")
+    private void mostrarSinConexion() {
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        NetworkInfo red = cm != null ? cm.getActiveNetworkInfo() : null;
+        boolean bloqueada = red != null && red.getDetailedState() == NetworkInfo.DetailedState.BLOCKED;
+        boolean sinRed = red == null || !red.isConnected();
+
+        if (bloqueada) {
+            sinConexionTitulo.setText(R.string.red_bloqueada_titulo);
+            sinConexionTexto.setText(getString(R.string.red_bloqueada_texto, getString(R.string.app_name)));
+        } else if (sinRed) {
+            sinConexionTitulo.setText(R.string.sin_red_titulo);
+            sinConexionTexto.setText(R.string.sin_red_texto);
+        } else {
+            sinConexionTitulo.setText(R.string.error_carga_titulo);
+            sinConexionTexto.setText(R.string.error_carga_texto);
+        }
+        botonAjustes.setVisibility(bloqueada ? View.VISIBLE : View.GONE);
+        sinConexion.setVisibility(View.VISIBLE);
+        backButton.setVisibility(View.GONE);
+    }
+
+    private void ocultarSinConexion() {
+        if (sinConexion != null) {
+            sinConexion.setVisibility(View.GONE);
+        }
+    }
+
+    private void reintentarCarga() {
+        if (urlFallida != null) {
+            mWebView.loadUrl(urlFallida);
+        } else {
+            mWebView.reload();
+        }
     }
 
     private void mostrarSplash() {

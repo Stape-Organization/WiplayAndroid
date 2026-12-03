@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sin_red_titulo">No Internet connection</string>
+    <string name="sin_red_texto">Your phone seems to be offline. Check your Wi-Fi or mobile data and try again.</string>
+    <string name="red_bloqueada_titulo">The app can\'t use the Internet</string>
+    <string name="red_bloqueada_texto">Internet access is blocked for %1$s on this phone. Turn it on in Settings &gt; Apps &gt; %1$s &gt; Mobile data.</string>
+    <string name="error_carga_titulo">We couldn\'t load the page</string>
+    <string name="error_carga_texto">The connection failed or is very slow. Check your connection and try again.</string>
+    <string name="reintentar">Try again</string>
+    <string name="abrir_ajustes">Open settings</string>
+</resources>

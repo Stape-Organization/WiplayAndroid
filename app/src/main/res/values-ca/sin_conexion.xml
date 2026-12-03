@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sin_red_titulo">Sense connexió a Internet</string>
+    <string name="sin_red_texto">Sembla que el teu mòbil no té connexió. Revisa el Wi-Fi o les dades mòbils i torna-ho a provar.</string>
+    <string name="red_bloqueada_titulo">L\'app no pot fer servir Internet</string>
+    <string name="red_bloqueada_texto">Aquest mòbil té bloquejat l\'accés a Internet per a %1$s. Activa\'l a Configuració &gt; Aplicacions &gt; %1$s &gt; Dades mòbils.</string>
+    <string name="error_carga_titulo">No hem pogut carregar la pàgina</string>
+    <string name="error_carga_texto">La connexió ha fallat o va molt lenta. Comprova la connexió i torna-ho a provar.</string>
+    <string name="reintentar">Torna-ho a provar</string>
+    <string name="abrir_ajustes">Obre la configuració</string>
+</resources>
