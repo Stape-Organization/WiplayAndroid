@@ -56,6 +56,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.json.JSONObject;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 
@@ -287,19 +288,40 @@ public class MainActivity extends AppCompatActivity {
         mWebView.setDownloadListener(new DownloadListener() {
             @Override
             public void onDownloadStart(String url, String userAgent, String contentDisposition, String mimeType, long contentLength) {
-                DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
-                request.setMimeType(mimeType);
-                String cookies = CookieManager.getInstance().getCookie(url);
-                request.addRequestHeader("cookie", cookies);
-                request.addRequestHeader("User-Agent", userAgent);
-                request.setDescription("Descarregant fitxer...");
-                request.setTitle(URLUtil.guessFileName(url, contentDisposition, mimeType));
-                request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-                request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, URLUtil.guessFileName(url, contentDisposition, mimeType));
-                DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
-                dm.enqueue(request);
-                Toast.makeText(getApplicationContext(), "Descarregant fitxer", Toast.LENGTH_LONG).show();
                 ocultarSplash();
+                String nombre = URLUtil.guessFileName(url, contentDisposition, mimeType);
+                // DownloadManager solo acepta http(s): con blob: o data: (PDFs que genera la web)
+                // lanzaba IllegalArgumentException y la app se cerraba.
+                if (url.startsWith("blob:")) {
+                    mWebView.evaluateJavascript(String.format(JS_DESCARGAR_BLOB,
+                            JSONObject.quote(url), JSONObject.quote(nombre)), null);
+                    return;
+                }
+                if (url.startsWith("data:")) {
+                    guardarDataUrl(url, nombre);
+                    return;
+                }
+                try {
+                    DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+                    request.setMimeType(mimeType);
+                    String cookies = CookieManager.getInstance().getCookie(url);
+                    request.addRequestHeader("cookie", cookies);
+                    request.addRequestHeader("User-Agent", userAgent);
+                    request.setDescription("Descarregant fitxer...");
+                    request.setTitle(nombre);
+                    request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                    request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, nombre);
+                    DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                    dm.enqueue(request);
+                    Toast.makeText(getApplicationContext(), "Descarregant fitxer", Toast.LENGTH_LONG).show();
+                } catch (RuntimeException e) {
+                    Log.e("Descarga", "No se ha podido descargar " + url, e);
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                    } catch (ActivityNotFoundException sinApp) {
+                        Toast.makeText(getApplicationContext(), "No s'ha pogut descarregar el fitxer", Toast.LENGTH_LONG).show();
+                    }
+                }
             }
         });
 
@@ -313,6 +335,7 @@ public class MainActivity extends AppCompatActivity {
         webSettings.setAllowFileAccess(true);
         webSettings.setGeolocationEnabled(true);
         mWebView.addJavascriptInterface(new PuenteQr(), "WiplayQr");
+        mWebView.addJavascriptInterface(new PuenteDescarga(), "WiplayDescarga");
 
         CookieManager.getInstance().setAcceptCookie(true);
         if(android.os.Build.VERSION.SDK_INT >= 21) {
@@ -591,6 +614,83 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface
         public void visible(boolean visible) {
             runOnUiThread(() -> protegerPantalla(visible));
+        }
+    }
+
+    // Los blob: solo existen dentro de la pagina: se leen con JS y llegan en base64 al puente
+    private static final String JS_DESCARGAR_BLOB =
+            "(function (u, n) {" +
+            "  fetch(u).then(function (r) { return r.blob(); }).then(function (b) {" +
+            "    var f = new FileReader();" +
+            "    f.onloadend = function () { WiplayDescarga.guardar(f.result, n); };" +
+            "    f.readAsDataURL(b);" +
+            "  }).catch(function (e) { WiplayDescarga.fallo(String(e)); });" +
+            "})(%s, %s);";
+
+    private class PuenteDescarga {
+        @JavascriptInterface
+        public void guardar(String dataUrl, String nombre) {
+            runOnUiThread(() -> guardarDataUrl(dataUrl, nombre));
+        }
+
+        @JavascriptInterface
+        public void fallo(String motivo) {
+            Log.e("Descarga", "No se ha podido leer el blob: " + motivo);
+            runOnUiThread(() -> Toast.makeText(getApplicationContext(),
+                    "No s'ha pogut descarregar el fitxer", Toast.LENGTH_LONG).show());
+        }
+    }
+
+    // Guarda un data:[mime][;base64],datos en Descargas y lo abre
+    private void guardarDataUrl(String dataUrl, String nombre) {
+        try {
+            int coma = dataUrl.indexOf(',');
+            String cabecera = dataUrl.substring(5, coma);
+            String mime = cabecera.split(";")[0];
+            if (mime.isEmpty()) mime = "application/octet-stream";
+            byte[] datos = cabecera.endsWith(";base64")
+                    ? android.util.Base64.decode(dataUrl.substring(coma + 1), android.util.Base64.DEFAULT)
+                    : Uri.decode(dataUrl.substring(coma + 1)).getBytes("UTF-8");
+            String extension = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(mime);
+            if (extension != null && !nombre.toLowerCase().endsWith("." + extension)) {
+                nombre = nombre.replaceAll("\\.bin$", "") + "." + extension;
+            }
+
+            Uri guardado;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                android.content.ContentValues valores = new android.content.ContentValues();
+                valores.put(android.provider.MediaStore.Downloads.DISPLAY_NAME, nombre);
+                valores.put(android.provider.MediaStore.Downloads.MIME_TYPE, mime);
+                valores.put(android.provider.MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                guardado = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, valores);
+                try (java.io.OutputStream out = getContentResolver().openOutputStream(guardado)) {
+                    out.write(datos);
+                }
+            } else {
+                java.io.File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                dir.mkdirs();
+                java.io.File fichero = new java.io.File(dir, nombre);
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(fichero)) {
+                    out.write(datos);
+                }
+                DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                long id = dm.addCompletedDownload(nombre, nombre, true, mime,
+                        fichero.getAbsolutePath(), datos.length, true);
+                guardado = dm.getUriForDownloadedFile(id);
+            }
+            Toast.makeText(getApplicationContext(), "Fitxer desat a Baixades", Toast.LENGTH_LONG).show();
+            if (guardado != null) {
+                Intent abrir = new Intent(Intent.ACTION_VIEW).setDataAndType(guardado, mime)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                try {
+                    startActivity(abrir);
+                } catch (ActivityNotFoundException e) {
+                    // Sin app para abrirlo: queda en Descargas
+                }
+            }
+        } catch (Exception e) {
+            Log.e("Descarga", "No se ha podido guardar el fichero", e);
+            Toast.makeText(getApplicationContext(), "No s'ha pogut descarregar el fitxer", Toast.LENGTH_LONG).show();
         }
     }
 
