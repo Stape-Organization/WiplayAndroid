@@ -597,9 +597,24 @@ public class MainActivity extends AppCompatActivity {
             "  if (window.__wiplayQr) return; window.__wiplayQr = true;" +
             "  function envolver(qr) {" +
             "    if (!qr || qr.__wiplay) return qr;" +
-            "    var start = qr.start, stop = qr.stop;" +
-            "    qr.start = function () { try { WiplayQr.visible(true); } catch (e) {} return start.apply(this, arguments); };" +
-            "    qr.stop = function () { try { WiplayQr.visible(false); } catch (e) {} return stop.apply(this, arguments); };" +
+            "    var start = qr.start, stop = qr.stop, actual = null, arrancando = false;" +
+            // start() llama antes a this.stop() para limpiar el anterior: ese stop no cierra nada
+            "    qr.start = function (el) {" +
+            "      arrancando = true;" +
+            "      try { var r = start.apply(this, arguments); } finally { arrancando = false; }" +
+            "      actual = el || true;" +
+            "      try { WiplayQr.visible(true); } catch (e) {}" +
+            "      return r;" +
+            "    };" +
+            // stop(el) de otro QR (la hoja de 'Acceso ahora') no para el que esta a la vista
+            "    qr.stop = function (el) {" +
+            "      var r = stop.apply(this, arguments);" +
+            "      if (!arrancando && !(el && actual && el !== actual)) {" +
+            "        actual = null;" +
+            "        try { WiplayQr.visible(false); } catch (e) {}" +
+            "      }" +
+            "      return r;" +
+            "    };" +
             "    qr.__wiplay = true; return qr;" +
             "  }" +
             "  var actual = envolver(window.CarnetQr);" +
