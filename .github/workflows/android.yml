@@ -33,6 +33,11 @@ on:
         type: boolean
         required: false
         default: false
+      subir_capturas_ficha:
+        description: "Subir tambien capturas y grafico destacado de app/src/<flavor>/ficha (pasa por revision de Google)"
+        type: boolean
+        required: false
+        default: false
       track:
         description: "Canal de Play al que subir"
         type: choice
@@ -141,7 +146,7 @@ jobs:
       # Solo se sube cuando se lanza a mano marcando la casilla: un push a main NO publica nada.
       - name: Resolver datos de la subida
         id: play
-        if: ${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.subir_a_play == 'true' || github.event.inputs.subir_icono_ficha == 'true') }}
+        if: ${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.subir_a_play == 'true' || github.event.inputs.subir_icono_ficha == 'true' || github.event.inputs.subir_capturas_ficha == 'true') }}
         run: |
           FLAVOR="${{ github.event.inputs.flavor || 'evenpadel' }}"
           # El applicationId sale del propio build.gradle: una app nueva no obliga a tocar esto
@@ -170,6 +175,17 @@ jobs:
           python3 .github/scripts/subir_icono_play.py \
             "${{ steps.play.outputs.package }}" \
             "app/src/${{ github.event.inputs.flavor || 'evenpadel' }}/ic_launcher-playstore.png"
+
+      # Capturas y grafico destacado: los genera generar_ficha.py en local y viven en el repo
+      - name: Subir capturas a la ficha de Play
+        if: ${{ steps.play.conclusion == 'success' && github.event.inputs.subir_capturas_ficha == 'true' }}
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          pip install --quiet google-auth requests
+          python3 .github/scripts/subir_ficha_play.py \
+            "${{ steps.play.outputs.package }}" \
+            "app/src/${{ github.event.inputs.flavor || 'evenpadel' }}/ficha"
 
       - name: Publicar artefactos
         uses: actions/upload-artifact@v4

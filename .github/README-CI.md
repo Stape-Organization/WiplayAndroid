@@ -113,3 +113,20 @@ Requisito: la cuenta de servicio necesita en Play Console, ademas de publicar, e
 **gestionar la ficha de Play** ("Store presence"). Sin el, la API responde 403.
 
 Cada cambio de ficha pasa por revision de Google antes de verse en la tienda.
+
+## Capturas y grafico destacado de la ficha
+
+Se montan con una plantilla por deporte (`.github/plantillas-ficha/<plantilla>/`, de momento
+`padel`) a partir de pantallazos reales de la app y del logo y los colores del club:
+
+1. `app/src/<flavor>/ficha/ficha.json`: plantilla, nombre, logo (PNG transparente en esa
+   misma carpeta), colores e idiomas. Los textos salen de `textos.json` de la plantilla y se
+   pueden sobrescribir por club.
+2. Pantallazos limpios (hora 12:00, sin notificaciones) desde el emulador con la sesion
+   iniciada: `.github/scripts/capturar_pantallas.sh <flavor> inicio reservas partidos ...`
+   Los nombres que usa cada pantalla estan en `textos.json`; las que no tengan pantallazo se saltan.
+3. `.github/scripts/generar_ficha.py <flavor>` genera con Chrome headless
+   `ficha/<idioma>/phoneScreenshots/*.png` (1080x1920) y `ficha/<idioma>/featureGraphic.png`
+   (1024x500). Se suben al repo.
+4. Lanzar el workflow marcando **subir_capturas_ficha**: `subir_ficha_play.py` sustituye las
+   capturas y el destacado de cada idioma que ya exista en la ficha. Pasa por revision de Google.

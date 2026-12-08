@@ -1,0 +1,140 @@
+{
+  "_comentario": "Pantallas por defecto de la plantilla de padel, en orden. Cada una usa los pantallazos de app/src/<flavor>/ficha/capturas/<nombre>.png; si falta alguno, esa pantalla se salta, y solo se generan las 8 primeras (el maximo de Play). Un club puede sobrescribir cualquier texto en su ficha.json.",
+  "pantallas": [
+    {
+      "clave": "portada",
+      "disposicion": "portada",
+      "capturas": [
+        "acceso"
+      ]
+    },
+    {
+      "clave": "acceso",
+      "disposicion": "uno",
+      "capturas": [
+        "acceso_formulario"
+      ]
+    },
+    {
+      "clave": "inicio",
+      "disposicion": "uno",
+      "capturas": [
+        "inicio"
+      ]
+    },
+    {
+      "clave": "reservas",
+      "disposicion": "uno",
+      "capturas": [
+        "reservas"
+      ]
+    },
+    {
+      "clave": "partidos",
+      "disposicion": "uno",
+      "capturas": [
+        "partidos"
+      ]
+    },
+    {
+      "clave": "club",
+      "disposicion": "uno",
+      "capturas": [
+        "info"
+      ]
+    },
+    {
+      "clave": "perfil",
+      "disposicion": "uno",
+      "capturas": [
+        "perfil"
+      ]
+    },
+    {
+      "clave": "abonos",
+      "disposicion": "uno",
+      "capturas": [
+        "abonos"
+      ]
+    },
+    {
+      "clave": "torneos",
+      "disposicion": "uno",
+      "capturas": [
+        "torneos"
+      ]
+    }
+  ],
+  "idiomas": {
+    "es-ES": {
+      "eslogan": "Reserva pista, juega partidos y sigue toda la actividad del club",
+      "acceso": {
+        "titulo": "Entra en segundos",
+        "subtitulo": "Con tu correo, con Google o con usuario y contraseña"
+      },
+      "inicio": {
+        "titulo": "Todo tu club en una app",
+        "subtitulo": "Partidos, novedades y servicios del club"
+      },
+      "reservas": {
+        "titulo": "Reserva tu pista",
+        "subtitulo": "Elige día y hora y paga desde el móvil"
+      },
+      "partidos": {
+        "titulo": "Abre o apúntate a partidos",
+        "subtitulo": "Encuentra jugadores de tu nivel"
+      },
+      "club": {
+        "titulo": "Conoce tu club",
+        "subtitulo": "Instalaciones, tarifas y contacto"
+      },
+      "perfil": {
+        "titulo": "Tu perfil y tu nivel",
+        "subtitulo": "Sigue tus resultados y tu evolución"
+      },
+      "abonos": {
+        "titulo": "Compra abonos online",
+        "subtitulo": "Bonos y cuotas sin pasar por recepción"
+      },
+      "torneos": {
+        "titulo": "Torneos y ligas",
+        "subtitulo": "Inscríbete y consulta cuadros y resultados"
+      }
+    },
+    "ca": {
+      "eslogan": "Reserva pista, juga partits i segueix tota l'activitat del club",
+      "acceso": {
+        "titulo": "Entra en segons",
+        "subtitulo": "Amb el teu correu, amb Google o amb usuari i contrasenya"
+      },
+      "inicio": {
+        "titulo": "Tot el club en una app",
+        "subtitulo": "Partits, novetats i serveis del club"
+      },
+      "reservas": {
+        "titulo": "Reserva la teva pista",
+        "subtitulo": "Tria dia i hora i paga des del mòbil"
+      },
+      "partidos": {
+        "titulo": "Obre o apunta't a partits",
+        "subtitulo": "Troba jugadors del teu nivell"
+      },
+      "club": {
+        "titulo": "Coneix el teu club",
+        "subtitulo": "Instal·lacions, tarifes i contacte"
+      },
+      "perfil": {
+        "titulo": "El teu perfil i nivell",
+        "subtitulo": "Segueix els teus resultats i la teva evolució"
+      },
+      "abonos": {
+        "titulo": "Compra abonaments online",
+        "subtitulo": "Bons i quotes sense passar per recepció"
+      },
+      "torneos": {
+        "titulo": "Tornejos i lligues",
+        "subtitulo": "Inscriu-te i consulta quadres i resultats"
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "plantilla": "padel",
+  "nombre": "Club Tennis Balaguer",
+  "logo": "logo.png",
+  "colores": {"fondo": "#111111", "fondo2": "#1C1C1C", "texto": "#FFFFFF", "acento": "#FFFFFF"},
+  "idiomas": ["es-ES"],
+  "textos": {
+    "es-ES": {
+      "eslogan": "Abre partidos, encuentra jugadores y sigue toda la actividad del club"
+    }
+  }
+}
