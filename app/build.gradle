@@ -29,7 +29,7 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
-ext.FLAVORS_CON_FIRMA = ['totpadel', 'wiplaypadel', 'indoorpadel7', 'summapadel', 'pickleball', 'evenpadel', 'basicfactory', 'urifit', 'local']
+ext.FLAVORS_CON_FIRMA = ['totpadel', 'wiplaypadel', 'indoorpadel7', 'summapadel', 'pickleball', 'evenpadel', 'basicfactory', 'urifit', 'tennisbalaguer', 'local']
 
 ext.datosFirma = { String flavor ->
     def buscar = { String propiedad, String variable ->
@@ -200,6 +200,21 @@ android {
             resValue "string", "app_onesignal_id", ""
             resValue "string", "principal_color", "#000000"
             resValue "string", "secondary_color", "#F26F57"
+        }
+        tennisbalaguer {
+            dimension "versionType"
+            signingConfig signingConfigs.findByName("tennisbalaguer")
+            applicationId "es.stape.tennisbalaguer"
+            // Play exige minSdk 24 si la app tiene activada la proteccion automatica
+            minSdk 24
+            versionCode 1
+            versionName "1.0"
+            resValue "string", "app_name", "Club Tennis Balaguer"
+            resValue "string", "app_url", "https://tennisbalaguer.wiplay.app"
+            resValue "string", "app_intent", "tennisbalaguer.wiplay.app"
+            resValue "string", "app_onesignal_id", ""
+            resValue "string", "principal_color", "#000000"
+            resValue "string", "secondary_color", "#FFFFFF"
         }
         local {
             dimension "versionType"
