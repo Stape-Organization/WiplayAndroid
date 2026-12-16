@@ -18,7 +18,9 @@ Lee app/src/<flavor>/ficha/ficha.json:
     }
 
 Los pantallazos van en app/src/<flavor>/ficha/capturas/<nombre>.png (los saca
-capturar_pantallas.sh). Una pantalla sin sus pantallazos se salta.
+capturar_pantallas.sh). Si la app se ha capturado en el idioma de la ficha, van en
+capturas/<idioma>/<nombre>.png y se usan antes que los comunes. Una pantalla sin sus
+pantallazos se salta.
 
 Genera en app/src/<flavor>/ficha/<idioma>/:
     phoneScreenshots/NN-<clave>.png   1080x1920
@@ -61,6 +63,12 @@ def renderizar(plantilla_html, datos, ancho, alto, destino, tmp):
     img.save(destino)
 
 
+def captura(carpeta, idioma, nombre):
+    """capturas/<idioma>/<nombre>.png si existe (app en ese idioma); si no, capturas/<nombre>.png."""
+    propia = os.path.join(carpeta, idioma, nombre + '.png')
+    return propia if os.path.exists(propia) else os.path.join(carpeta, nombre + '.png')
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('flavor')
@@ -99,7 +107,7 @@ def main():
             portada = None
             for pantalla in base['pantallas']:
                 clave = pantalla['clave']
-                rutas = [os.path.join(capturas, c + '.png') for c in pantalla['capturas']]
+                rutas = [captura(capturas, idioma, c) for c in pantalla['capturas']]
                 faltan = [os.path.basename(r) for r in rutas if not os.path.exists(r)]
                 if faltan:
                     print(f'  {idioma} {clave}: sin {", ".join(faltan)}, la salto')

@@ -125,6 +125,9 @@ Se montan con una plantilla por deporte (`.github/plantillas-ficha/<plantilla>/`
 2. Pantallazos limpios (hora 12:00, sin notificaciones) desde el emulador con la sesion
    iniciada: `.github/scripts/capturar_pantallas.sh <flavor> inicio reservas partidos ...`
    Los nombres que usa cada pantalla estan en `textos.json`; las que no tengan pantallazo se saltan.
+   Para una ficha en otro idioma, pon la web en ese idioma (selector CA/ES/EN) y captura con
+   `IDIOMA=ca .github/scripts/capturar_pantallas.sh ...`: van a `capturas/ca/` y esa ficha las usa
+   en lugar de las comunes.
 3. `.github/scripts/generar_ficha.py <flavor>` genera con Chrome headless
    `ficha/<idioma>/phoneScreenshots/*.png` (1080x1920) y `ficha/<idioma>/featureGraphic.png`
    (1024x500). Se suben al repo.

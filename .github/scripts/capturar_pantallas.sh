@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Saca un pantallazo limpio de la app del emulador (o movil conectado) para la ficha de Play.
 #
-#   Uso: .github/scripts/capturar_pantallas.sh <flavor> <nombre> [<nombre> ...]
+#   Uso: [IDIOMA=ca] .github/scripts/capturar_pantallas.sh <flavor> <nombre> [<nombre> ...]
 #
 # Para cada nombre espera a que pulses Intro con la pantalla que toca a la vista y la guarda
 # en app/src/<flavor>/ficha/capturas/<nombre>.png. Los nombres que espera la plantilla de
@@ -17,7 +17,8 @@ RAIZ="$(cd "$(dirname "$0")/../.." && pwd)"
 ADB="${ADB:-$(command -v adb || echo "$HOME/Library/Android/sdk/platform-tools/adb")}"
 FLAVOR="${1:?Uso: capturar_pantallas.sh <flavor> <nombre> [...]}"; shift
 [ $# -gt 0 ] || { echo "Falta al menos un nombre de pantalla"; exit 1; }
-DESTINO="$RAIZ/app/src/$FLAVOR/ficha/capturas"
+# Con IDIOMA=ca (por ejemplo) se guardan en capturas/ca/, para fichas con la app en otro idioma
+DESTINO="$RAIZ/app/src/$FLAVOR/ficha/capturas${IDIOMA:+/$IDIOMA}"
 mkdir -p "$DESTINO"
 
 demo() { "$ADB" shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
@@ -31,14 +32,24 @@ demo notifications -e visible false
 # El modo demo no oculta los iconos de notificaciones en todas las versiones: se borran
 # las notificaciones con "Borrar todo" de la cortina, si lo hay
 "$ADB" shell cmd statusbar expand-notifications; sleep 1
-BORRAR="$("$ADB" exec-out uiautomator dump /dev/tty 2>/dev/null | grep -o 'btn_clear_all[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | grep -o '\[[0-9,]*\]\[[0-9,]*\]' || true)"
+# "dismiss_text" borra todas; "btn_clear_all", segun la version, solo las silenciosas
+VOLCADO="$("$ADB" exec-out uiautomator dump /dev/tty 2>/dev/null || true)"
+for ID in dismiss_text btn_clear_all; do
+  BORRAR="$(echo "$VOLCADO" | grep -o "id/$ID\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]" | head -1 | grep -o '\[[0-9,]*\]\[[0-9,]*\]' || true)"
+  [ -n "$BORRAR" ] && break
+done
 if [ -n "$BORRAR" ]; then
   read -r X1 Y1 X2 Y2 <<<"$(echo "$BORRAR" | tr -c '0-9' ' ')"
   "$ADB" shell input tap $(( (X1 + X2) / 2 )) $(( (Y1 + Y2) / 2 ))
+  sleep 1
 fi
 "$ADB" shell cmd statusbar collapse
+sleep 1
+"$ADB" shell cmd statusbar collapse  # a veces la primera llega mientras aun se abre
 trap 'demo exit' EXIT
-sleep 2  # SystemUI aplica el modo demo de forma asincrona
+# SystemUI aplica el modo demo de forma asincrona y, mientras cierra la cortina,
+# la barra de estado sale vacia
+sleep 3
 
 for nombre in "$@"; do
   if [ -t 0 ]; then
