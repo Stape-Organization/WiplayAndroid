@@ -21,6 +21,7 @@
             display: flex; align-items: center; justify-content: center; box-shadow: 0 16px 40px rgba(0,0,0,.35); }
   .escudo img { width: 68%; height: 68%; object-fit: contain; }
   .nombre { position: absolute; left: 60px; width: 560px; top: 240px; color: var(--texto); text-transform: uppercase; font-weight: 800; font-size: 66px; line-height: .98; }
+  .logotipo { position: absolute; left: 62px; top: 55px; width: 370px; height: 300px; object-fit: contain; object-position: left; }
   .eslogan { position: absolute; left: 62px; width: 520px; top: 390px; color: var(--texto); opacity: .85;
              font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif; font-weight: 500; font-size: 26px; line-height: 1.25; }
   .movil { position: absolute; right: 70px; top: 50px; width: 300px; aspect-ratio: 1080 / 2400; background: #0b0b0b;
@@ -38,9 +39,11 @@
   const raiz = document.documentElement.style;
   ['fondo', 'fondo2', 'texto', 'acento'].forEach(k => raiz.setProperty('--' + k, D[k]));
   document.getElementById('contenido').innerHTML =
-    `<div class="escudo"><img src="${D.logo}"></div>
-     <div class="nombre">${D.nombre}</div>
-     <div class="eslogan">${D.eslogan || ''}</div>
+    (D.logo_completo
+      ? `<img class="logotipo" src="${D.logo}">`
+      : `<div class="escudo"><img src="${D.logo}"></div>
+         <div class="nombre">${D.nombre}</div>`) +
+    `<div class="eslogan">${D.eslogan || ''}</div>
      <div class="movil"><img src="${D.capturas[0]}"></div>`;
 </script>
 </body>

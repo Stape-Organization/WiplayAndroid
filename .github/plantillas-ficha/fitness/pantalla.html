@@ -8,6 +8,7 @@
     disposicion                    "portada" | "uno" | "dos"
     capturas                       rutas file:// de los pantallazos (1 o 2)
     logo, nombre                   logo del club (PNG transparente) y nombre visible
+    logo_completo                  true si el logo ya lleva el nombre: va grande, sin circulo ni nombre
 -->
 <html>
 <head>
@@ -65,6 +66,7 @@
     color: var(--texto); text-align: center; text-transform: uppercase;
     font-weight: 800; font-size: 92px; line-height: 1;
   }
+  .portada .logotipo { position: absolute; left: 50%; top: 150px; width: 640px; height: 560px; margin-left: -320px; object-fit: contain; }
   .portada .movil { left: 240px; top: 860px; width: 600px; transform: rotate(-9deg); }
 </style>
 </head>
@@ -86,8 +88,10 @@
   const movil = (src, clase) => `<div class="movil ${clase || ''}"><img src="${src}"></div>`;
 
   if (D.disposicion === 'portada') {
-    c.innerHTML = `<div class="escudo"><img src="${D.logo}"></div>
-                   <div class="nombre">${D.nombre}</div>` + movil(D.capturas[0]);
+    c.innerHTML = (D.logo_completo
+      ? `<img class="logotipo" src="${D.logo}">`
+      : `<div class="escudo"><img src="${D.logo}"></div>
+         <div class="nombre">${D.nombre}</div>`) + movil(D.capturas[0]);
   } else {
     let h = `<div class="titulo">${D.titulo}</div>`;
     if (D.subtitulo) h += `<div class="subtitulo">${D.subtitulo}</div>`;

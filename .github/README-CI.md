@@ -120,7 +120,8 @@ Se montan con una plantilla por deporte (`.github/plantillas-ficha/<plantilla>/`
 `fitness`) a partir de pantallazos reales de la app y del logo y los colores del club:
 
 1. `app/src/<flavor>/ficha/ficha.json`: plantilla, nombre, logo (PNG transparente en esa
-   misma carpeta), colores e idiomas. Los textos salen de `textos.json` de la plantilla y se
+   misma carpeta), colores e idiomas. Si el logo ya lleva el nombre del club, `"logo_completo": true`
+   lo pone en grande, sin circulo ni nombre debajo (plantilla `fitness`). Los textos salen de `textos.json` de la plantilla y se
    pueden sobrescribir por club.
 2. Pantallazos limpios (hora 12:00, sin notificaciones) desde el emulador con la sesion
    iniciada: `.github/scripts/capturar_pantallas.sh <flavor> inicio reservas partidos ...`

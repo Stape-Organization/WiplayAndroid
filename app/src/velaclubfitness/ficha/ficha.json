@@ -2,8 +2,9 @@
   "plantilla": "fitness",
   "nombre": "Vela Club Fitness",
   "logo": "logo.png",
+  "logo_completo": true,
   "colores": {
-    "fondo": "#2F1A4E",
+    "fondo": "#2E1A4D",
     "fondo2": "#3B2460",
     "texto": "#FFFFFF",
     "acento": "#ABA1C5"

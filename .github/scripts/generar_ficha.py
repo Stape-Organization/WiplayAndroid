@@ -12,6 +12,7 @@ Lee app/src/<flavor>/ficha/ficha.json:
       "plantilla": "padel",
       "nombre": "Club Tennis Balaguer",
       "logo": "logo.png",                       (PNG transparente, en la carpeta ficha/)
+      "logo_completo": true,                    (opcional, plantilla fitness: el logo ya lleva el nombre)
       "colores": {"fondo": "#111111", "fondo2": "#1E1E1E", "texto": "#FFFFFF", "acento": "#FFFFFF"},
       "idiomas": ["es-ES", "ca"],
       "textos": {"es-ES": {"reservas": {"titulo": "..."}}}   (opcional: sobrescribe la plantilla)
@@ -99,6 +100,7 @@ def main():
 
             comunes = dict(conf['colores'], nombre=conf['nombre'],
                            logo=url(os.path.join(carpeta, conf.get('logo', 'logo.png'))),
+                           logo_completo=conf.get('logo_completo', False),
                            eslogan=textos.get('eslogan', ''))
             salida = os.path.join(carpeta, idioma)
             shutil.rmtree(os.path.join(salida, 'phoneScreenshots'), ignore_errors=True)
