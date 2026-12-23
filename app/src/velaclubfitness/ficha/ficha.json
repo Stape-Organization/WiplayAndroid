@@ -11,5 +11,19 @@
   "idiomas": [
     "ca",
     "es-ES"
-  ]
+  ],
+  "textos": {
+    "ca": {
+      "eslogan": "El teu club de fitness, al mòbil",
+      "inicio": {
+        "subtitulo": "Activitats, horaris i serveis del club"
+      }
+    },
+    "es-ES": {
+      "eslogan": "Tu club de fitness, en el móvil",
+      "inicio": {
+        "subtitulo": "Actividades, horarios y servicios del club"
+      }
+    }
+  }
 }
