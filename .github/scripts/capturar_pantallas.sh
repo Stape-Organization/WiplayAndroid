@@ -6,7 +6,8 @@
 # Para cada nombre espera a que pulses Intro con la pantalla que toca a la vista y la guarda
 # en app/src/<flavor>/ficha/capturas/<nombre>.png. Los nombres que espera la plantilla de
 # padel son: acceso acceso_formulario reservas partidos novedades tarifas perfil abonos torneos
-# (ver .github/plantillas-ficha/padel/textos.json).
+# (ver .github/plantillas-ficha/padel/textos.json); los de la de fitness: acceso acceso_formulario
+# inicio clases qr rutinas medidas classpass perfil info (ver fitness/textos.json).
 #
 # Pone la barra de estado en "modo demo" (12:00, bateria llena, wifi, sin notificaciones)
 # para que no salgan los iconos del emulador, y la quita al terminar.

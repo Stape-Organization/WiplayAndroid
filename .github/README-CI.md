@@ -116,8 +116,8 @@ Cada cambio de ficha pasa por revision de Google antes de verse en la tienda.
 
 ## Capturas y grafico destacado de la ficha
 
-Se montan con una plantilla por deporte (`.github/plantillas-ficha/<plantilla>/`, de momento
-`padel`) a partir de pantallazos reales de la app y del logo y los colores del club:
+Se montan con una plantilla por deporte (`.github/plantillas-ficha/<plantilla>/`, `padel` y
+`fitness`) a partir de pantallazos reales de la app y del logo y los colores del club:
 
 1. `app/src/<flavor>/ficha/ficha.json`: plantilla, nombre, logo (PNG transparente en esa
    misma carpeta), colores e idiomas. Los textos salen de `textos.json` de la plantilla y se

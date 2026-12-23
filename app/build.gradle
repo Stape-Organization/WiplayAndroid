@@ -29,7 +29,7 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
-ext.FLAVORS_CON_FIRMA = ['totpadel', 'wiplaypadel', 'indoorpadel7', 'summapadel', 'pickleball', 'evenpadel', 'basicfactory', 'urifit', 'tennisbalaguer', 'local']
+ext.FLAVORS_CON_FIRMA = ['totpadel', 'wiplaypadel', 'indoorpadel7', 'summapadel', 'pickleball', 'evenpadel', 'basicfactory', 'urifit', 'tennisbalaguer', 'velaclubfitness', 'local']
 
 ext.datosFirma = { String flavor ->
     def buscar = { String propiedad, String variable ->
@@ -215,6 +215,21 @@ android {
             resValue "string", "app_onesignal_id", ""
             resValue "string", "principal_color", "#000000"
             resValue "string", "secondary_color", "#FFFFFF"
+        }
+        velaclubfitness {
+            dimension "versionType"
+            signingConfig signingConfigs.findByName("velaclubfitness")
+            applicationId "es.stape.velaclubfitness"
+            // Play exige minSdk 24 si la app tiene activada la proteccion automatica
+            minSdk 24
+            versionCode 1
+            versionName "1.0"
+            resValue "string", "app_name", "Vela Club Fitness"
+            resValue "string", "app_url", "https://velaclubfitness.wiplay.app"
+            resValue "string", "app_intent", "velaclubfitness.wiplay.app"
+            resValue "string", "app_onesignal_id", ""
+            resValue "string", "principal_color", "#2F1A4E"
+            resValue "string", "secondary_color", "#ABA1C5"
         }
         local {
             dimension "versionType"

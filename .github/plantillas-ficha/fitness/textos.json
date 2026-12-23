@@ -1,0 +1,155 @@
+{
+  "_comentario": "Pantallas por defecto de la plantilla de gimnasio, en orden. Mismo funcionamiento que la de padel: cada una usa app/src/<flavor>/ficha/capturas/<nombre>.png, se salta si falta, y solo se generan las 8 primeras (el maximo de Play). Captura solo lo que el club tenga activo.",
+  "pantallas": [
+    {
+      "clave": "portada",
+      "disposicion": "portada",
+      "capturas": [
+        "acceso"
+      ]
+    },
+    {
+      "clave": "acceso",
+      "disposicion": "uno",
+      "capturas": [
+        "acceso_formulario"
+      ]
+    },
+    {
+      "clave": "inicio",
+      "disposicion": "uno",
+      "capturas": [
+        "inicio"
+      ]
+    },
+    {
+      "clave": "clases",
+      "disposicion": "uno",
+      "capturas": [
+        "clases"
+      ]
+    },
+    {
+      "clave": "qr",
+      "disposicion": "uno",
+      "capturas": [
+        "qr"
+      ]
+    },
+    {
+      "clave": "rutinas",
+      "disposicion": "uno",
+      "capturas": [
+        "rutinas"
+      ]
+    },
+    {
+      "clave": "medidas",
+      "disposicion": "uno",
+      "capturas": [
+        "medidas"
+      ]
+    },
+    {
+      "clave": "classpass",
+      "disposicion": "uno",
+      "capturas": [
+        "classpass"
+      ]
+    },
+    {
+      "clave": "perfil",
+      "disposicion": "uno",
+      "capturas": [
+        "perfil"
+      ]
+    },
+    {
+      "clave": "club",
+      "disposicion": "uno",
+      "capturas": [
+        "info"
+      ]
+    }
+  ],
+  "idiomas": {
+    "es-ES": {
+      "eslogan": "Reserva tus clases y lleva el gimnasio en el móvil",
+      "acceso": {
+        "titulo": "Entra en segundos",
+        "subtitulo": "Con un código en tu correo o con Google"
+      },
+      "inicio": {
+        "titulo": "Todo tu gimnasio en una app",
+        "subtitulo": "Clases, novedades y servicios del club"
+      },
+      "clases": {
+        "titulo": "Reserva tus clases",
+        "subtitulo": "Consulta el horario y guarda tu plaza"
+      },
+      "qr": {
+        "titulo": "Entra con tu QR",
+        "subtitulo": "Abre el acceso al club desde el móvil"
+      },
+      "rutinas": {
+        "titulo": "Tus rutinas de entreno",
+        "subtitulo": "Sigue tu plan ejercicio a ejercicio"
+      },
+      "medidas": {
+        "titulo": "Mira cómo progresas",
+        "subtitulo": "Tus medidas y tu evolución"
+      },
+      "classpass": {
+        "titulo": "Clases sin ser socio",
+        "subtitulo": "Compra sesiones sueltas o bonos"
+      },
+      "perfil": {
+        "titulo": "Tu perfil de socio",
+        "subtitulo": "Tus datos, reservas y abonos"
+      },
+      "club": {
+        "titulo": "Conoce tu club",
+        "subtitulo": "Instalaciones, horarios y contacto"
+      }
+    },
+    "ca": {
+      "eslogan": "Reserva les teves classes i porta el gimnàs al mòbil",
+      "acceso": {
+        "titulo": "Entra en segons",
+        "subtitulo": "Amb un codi al teu correu o amb Google"
+      },
+      "inicio": {
+        "titulo": "Tot el gimnàs en una app",
+        "subtitulo": "Classes, novetats i serveis del club"
+      },
+      "clases": {
+        "titulo": "Reserva les teves classes",
+        "subtitulo": "Consulta l'horari i guarda la teva plaça"
+      },
+      "qr": {
+        "titulo": "Entra amb el teu QR",
+        "subtitulo": "Obre l'accés al club des del mòbil"
+      },
+      "rutinas": {
+        "titulo": "Les teves rutines",
+        "subtitulo": "Segueix el teu pla exercici a exercici"
+      },
+      "medidas": {
+        "titulo": "Mira com progresses",
+        "subtitulo": "Les teves mesures i la teva evolució"
+      },
+      "classpass": {
+        "titulo": "Classes sense ser soci",
+        "subtitulo": "Compra sessions soltes o bons"
+      },
+      "perfil": {
+        "titulo": "El teu perfil de soci",
+        "subtitulo": "Les teves dades, reserves i abonaments"
+      },
+      "club": {
+        "titulo": "Coneix el teu club",
+        "subtitulo": "Instal·lacions, horaris i contacte"
+      }
+    }
+  }
+}

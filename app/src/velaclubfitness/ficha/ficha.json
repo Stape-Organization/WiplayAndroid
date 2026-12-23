@@ -1,0 +1,15 @@
+{
+  "plantilla": "fitness",
+  "nombre": "Vela Club Fitness",
+  "logo": "logo.png",
+  "colores": {
+    "fondo": "#2F1A4E",
+    "fondo2": "#3B2460",
+    "texto": "#FFFFFF",
+    "acento": "#ABA1C5"
+  },
+  "idiomas": [
+    "ca",
+    "es-ES"
+  ]
+}
